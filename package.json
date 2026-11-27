@@ -1,0 +1,25 @@
+{
+  "name": "daily-keeping-accounts",
+  "version": "1.4.2",
+  "private": true,
+  "description": "每日记账：离线可用、可安装的本地记账应用（macOS / Windows / Android）",
+  "scripts": {
+    "dev": "node serve.mjs --port 4173",
+    "dev:mac": "bash tools/dev-mac.sh",
+    "start": "node serve.mjs",
+    "test": "node --test tests/automation.test.js tests/core.test.js tests/ui-style.test.js tests/wechat-import.test.js",
+    "check:ui": "node tools/check-ui.mjs",
+    "check:flows": "node tools/check-flows.mjs",
+    "perf": "node tools/perf.mjs",
+    "icons": "python3 tools/make-icons.py",
+    "sync": "node tools/sync-assets.mjs",
+    "build:mac": "bash tools/build-mac.sh",
+    "build:windows": "bash tools/build-desktop.sh --win",
+    "build:desktop": "npm run build:mac && npm run build:windows",
+    "build:dmg": "bash tools/build-mac.sh",
+    "build:android": "bash tools/build-android.sh",
+    "build:all": "npm run build:desktop && npm run build:android",
+    "check:android": "node tools/check-android-sync.mjs",
+    "check:all": "npm test && npm run check:flows && npm run check:android && npm run check:ui"
+  }
+}

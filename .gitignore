@@ -1,0 +1,25 @@
+.DS_Store
+node_modules/
+*.log
+
+# 打包中间产物与生成文件
+.build/
+dist/
+desktop/node_modules/
+desktop/www/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/app/src/main/assets/www/
+tauri/node_modules/
+tauri/web/
+tauri/src-tauri/target/
+tauri/src-tauri/gen/
+
+# 本地签名材料（绝不提交）
+android/key.properties
+android/keystore/
+*.jks
+*.keystore
+*.p12
+*.pem

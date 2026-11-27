@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keyProps = new Properties()
+def keyPropsFile = rootProject.file('key.properties')
+if (keyPropsFile.exists()) {
+    keyProps.load(new FileInputStream(keyPropsFile))
+}
+def hasReleaseKey = keyPropsFile.exists() && keyProps['storeFile'] && keyProps['storePassword'] &&
+        keyProps['keyAlias'] && keyProps['keyPassword']
+
+android {
+    namespace 'com.daka.dailyledger'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.daka.dailyledger'
+        minSdk 29
+        targetSdk 34
+        versionCode 21
+        versionName '1.4.2'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile rootProject.file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseKey) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+}
