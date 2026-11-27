@@ -2,7 +2,7 @@
   "name": "daily-keeping-accounts-tauri",
   "private": true,
   "version": "1.0.0",
-  "description": "每日记账 macOS 桌面端（Tauri）",
+  "description": "奶娃记账 macOS 桌面端（Tauri）",
   "scripts": {
     "build": "tauri build --bundles app"
   },

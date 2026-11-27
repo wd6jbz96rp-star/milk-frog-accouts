@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成每日记账的网页 / 桌面 / Android 图标（Pillow）。
+"""生成奶娃记账的网页 / 桌面 / Android 图标（Pillow）。
 
 运行：
     python3 tools/make-icons.py
@@ -78,89 +78,39 @@ def load_font(px):
         return ImageFont.load_default()
 
 
+def source_square(size):
+    """从 build/icon-source.png 读取奶娃图标，居中裁切后缩放。"""
+    path = os.path.join(BUILD_DIR, "icon-source.png")
+    if not os.path.exists(path):
+        raise FileNotFoundError("缺少图标源文件：build/icon-source.png")
+    img = Image.open(path).convert("RGBA")
+    w, h = img.size
+    side = min(w, h)
+    img = img.crop(((w - side) // 2, (h - side) // 2, (w + side) // 2, (h + side) // 2))
+    return img.resize((size, size), Image.LANCZOS)
+
+
 def render(size, maskable=False):
-    img = gradient_square(size).convert("RGBA")
-    draw = ImageDraw.Draw(img)
-
-    # 背景装饰圆环
-    ring = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ring_draw = ImageDraw.Draw(ring)
-    pad = int(size * 0.18)
-    ring_draw.ellipse(
-        [pad, pad, size - pad, size - pad],
-        outline=(255, 255, 255, 28),
-        width=max(2, int(size * 0.035)),
-    )
-    img = Image.alpha_composite(img, ring)
-    draw = ImageDraw.Draw(img)
-
-    # 中央 ¥ 符号
-    ratio = 0.46 if maskable else 0.52
-    font = load_font(int(size * ratio))
-    text = "¥"
-    bbox = draw.textbbox((0, 0), text, font=font)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-    x = (size - tw) / 2 - bbox[0]
-    y = (size - th) / 2 - bbox[1] - size * 0.01
-
-    # 轻微阴影提升层次
-    shadow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text(
-        (x + size * 0.008, y + size * 0.012), text, font=font, fill=(20, 45, 100, 70)
-    )
-    img = Image.alpha_composite(img, shadow)
-    draw = ImageDraw.Draw(img)
-    draw.text((x, y), text, font=font, fill=(255, 255, 255, 255))
-
-    # 底部三个小圆点，象征每日记录
-    dot_r = max(2, int(size * 0.018))
-    gap = int(size * 0.055)
-    cy = int(size * 0.775) if not maskable else int(size * 0.745)
-    cx = size // 2
-    for offset in (-gap, 0, gap):
-        alpha = 200 if offset == 0 else 110
-        draw.ellipse(
-            [cx + offset - dot_r, cy - dot_r, cx + offset + dot_r, cy + dot_r],
-            fill=(255, 255, 255, alpha),
-        )
-
+    img = source_square(size)
     if maskable:
-        return img
+        # 安全区：白色底上缩放，避免被系统圆形/方形遮罩切掉
+        canvas = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+        inner = int(size * 0.82)
+        artwork = source_square(inner)
+        offset = (size - inner) // 2
+        canvas.alpha_composite(artwork, (offset, offset))
+        return canvas
     return rounded(img, int(size * 0.22))
 
 
 def render_foreground(size):
-    """Android 自适应图标前景：透明背景 + 安全区内居中的 ¥ 与圆点。"""
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    pad = int(size * 0.17)
-    draw.ellipse(
-        [pad, pad, size - pad, size - pad],
-        outline=(255, 255, 255, 30),
-        width=max(2, int(size * 0.02)),
-    )
-
-    font = load_font(int(size * 0.34))
-    text = "¥"
-    bbox = draw.textbbox((0, 0), text, font=font)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-    x = (size - tw) / 2 - bbox[0]
-    y = size * 0.43 - th / 2 - bbox[1]
-    draw.text((x, y), text, font=font, fill=(255, 255, 255, 255))
-
-    dot_r = max(2, int(size * 0.014))
-    gap = int(size * 0.04)
-    cy = int(size * 0.69)
-    for offset in (-gap, 0, gap):
-        alpha = 210 if offset == 0 else 120
-        draw.ellipse(
-            [size / 2 + offset - dot_r, cy - dot_r, size / 2 + offset + dot_r, cy + dot_r],
-            fill=(255, 255, 255, alpha),
-        )
-    return img
+    """Android 自适应图标前景：白色底 + 安全区内居中的奶娃图像。"""
+    canvas = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+    inner = int(size * 0.68)
+    artwork = source_square(inner)
+    offset = (size - inner) // 2
+    canvas.alpha_composite(artwork, (offset, offset))
+    return canvas
 
 
 def write_png(img, path):

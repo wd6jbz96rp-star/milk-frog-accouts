@@ -80,5 +80,5 @@ if [ ! -f "$APK" ]; then
   echo "APK 构建失败：$APK 不存在" >&2
   exit 1
 fi
-cp "$APK" "$ROOT/dist/每日记账-$VERSION.apk"
-echo "==> 完成：dist/每日记账-$VERSION.apk"
+cp "$APK" "$ROOT/dist/奶娃记账-$VERSION.apk"
+echo "==> 完成：dist/奶娃记账-$VERSION.apk"

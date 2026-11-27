@@ -4,7 +4,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
-app.setName('每日记账');
+app.setName('奶娃记账');
 
 // 便携 / 测试时可以把用户数据目录指到自定义位置
 if (process.env.DKA_USER_DATA) {
@@ -23,7 +23,7 @@ function createWindow() {
     height: 800,
     minWidth: 380,
     minHeight: 600,
-    title: '每日记账',
+    title: '奶娃记账',
     backgroundColor: '#f4f6f9',
     show: false,
     webPreferences: {

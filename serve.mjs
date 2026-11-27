@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 每日记账 · 零依赖本地静态服务器
+ * 奶娃记账 · 零依赖本地静态服务器
  * 用途：开发时实时预览。修改 index.html / styles.css / js / icons 后，
  * 浏览器（包括 Tauri dev 窗口和局域网里的手机）会自动刷新。
  * 用法：node serve.mjs [--port 4173] [--no-reload] [--strict-port]
@@ -49,7 +49,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`每日记账 · 本地服务器
+  console.log(`奶娃记账 · 本地服务器
 
 用法:
   node serve.mjs                # 默认端口 4173，并开启实时刷新
@@ -292,7 +292,7 @@ if (chosenPort === null) {
 }
 
 console.log('');
-console.log('  每日记账已启动');
+console.log('  奶娃记账已启动');
 console.log('  本机:   http://localhost:' + chosenPort);
 lanAddresses().forEach((ip) => {
   console.log('  局域网: http://' + ip + ':' + chosenPort + '   （手机与电脑连同一 Wi-Fi）');

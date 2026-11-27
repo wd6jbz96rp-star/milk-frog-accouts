@@ -294,7 +294,7 @@ public class MainActivity extends Activity {
             }
             String safeName = fileName.replace('/', '_').replace('\\', '_').trim();
             if (safeName.isEmpty()) {
-                safeName = "每日记账导出.txt";
+                safeName = "奶娃记账导出.txt";
             }
             String cleanMime = mimeType == null ? "text/plain" : mimeType.split(";")[0].trim();
             if (cleanMime.isEmpty()) {

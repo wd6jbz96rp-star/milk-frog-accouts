@@ -35,7 +35,7 @@ fi
 echo "==> 编译 Tauri 应用（首次构建需要几分钟）"
 ./node_modules/.bin/tauri build --bundles app
 
-APP="src-tauri/target/release/bundle/macos/每日记账.app"
+APP="src-tauri/target/release/bundle/macos/奶娃记账.app"
 if [ ! -d "$APP" ]; then
   echo "构建失败：没有找到 $APP" >&2
   exit 1
@@ -47,17 +47,17 @@ codesign --force --deep --sign - "$APP"
 STAGE="$BUILD/mac-bundle"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/每日记账.app"
+cp -R "$APP" "$STAGE/奶娃记账.app"
 ln -s /Applications "$STAGE/Applications"
 
-rm -f "$ROOT/dist/每日记账-$VERSION-arm64-mac.zip"
-ditto -c -k --keepParent --norsrc --noextattr "$STAGE/每日记账.app" "$ROOT/dist/每日记账-$VERSION-arm64-mac.zip"
-echo "==> 已生成 dist/每日记账-$VERSION-arm64-mac.zip"
+rm -f "$ROOT/dist/奶娃记账-$VERSION-arm64-mac.zip"
+ditto -c -k --keepParent --norsrc --noextattr "$STAGE/奶娃记账.app" "$ROOT/dist/奶娃记账-$VERSION-arm64-mac.zip"
+echo "==> 已生成 dist/奶娃记账-$VERSION-arm64-mac.zip"
 
 if command -v hdiutil >/dev/null; then
-  rm -f "$ROOT/dist/每日记账-$VERSION-arm64.dmg"
-  if hdiutil create -volname "每日记账" -srcfolder "$STAGE" -ov -format UDZO "$ROOT/dist/每日记账-$VERSION-arm64.dmg"; then
-    echo "==> 已生成 dist/每日记账-$VERSION-arm64.dmg"
+  rm -f "$ROOT/dist/奶娃记账-$VERSION-arm64.dmg"
+  if hdiutil create -volname "奶娃记账" -srcfolder "$STAGE" -ov -format UDZO "$ROOT/dist/奶娃记账-$VERSION-arm64.dmg"; then
+    echo "==> 已生成 dist/奶娃记账-$VERSION-arm64.dmg"
   else
     echo "提示：dmg 创建失败（通常是当前环境的磁盘镜像权限限制），zip 包可正常使用。" >&2
   fi

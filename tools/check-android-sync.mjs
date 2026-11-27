@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 每日记账 · Android 自动记账桥接自检（开发用，零依赖）
+ * 奶娃记账 · Android 自动记账桥接自检（开发用，零依赖）
  *
  * 不依赖真机：注入一个与 MainActivity NativeBridge 同名的假桥，
  * 验证「开启自动记账 → 拉取通知 → 自动/待确认 → 确认 ack → 重新打开继续处理」。

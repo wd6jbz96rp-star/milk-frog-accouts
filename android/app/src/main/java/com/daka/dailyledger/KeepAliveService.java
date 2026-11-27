@@ -146,7 +146,7 @@ public class KeepAliveService extends Service {
 
         return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_notify_sync)
-                .setContentTitle("每日记账自动记账运行中")
+                .setContentTitle("奶娃记账自动记账运行中")
                 .setContentText("正在后台监听通知；关闭自动记账可停止")
                 .setContentIntent(pending)
                 .setOngoing(true)

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "每日记账",
+  "productName": "奶娃记账",
   "version": "1.1.1",
   "identifier": "com.daka.dailyledger",
   "build": {
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "每日记账",
+        "title": "奶娃记账",
         "width": 1080,
         "height": 800,
         "minWidth": 380,
@@ -39,7 +39,7 @@
     ],
     "category": "Finance",
     "shortDescription": "离线本地记账",
-    "longDescription": "每日记账：离线、无账号的本地记账应用",
+    "longDescription": "奶娃记账：离线、无账号的本地记账应用",
     "macOS": {
       "minimumSystemVersion": "11.0"
     }

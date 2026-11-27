@@ -1,4 +1,4 @@
-/* 每日记账 · 纯逻辑层（无 DOM、无存储依赖，可在浏览器与 Node 中复用） */
+/* 奶娃记账 · 纯逻辑层（无 DOM、无存储依赖，可在浏览器与 Node 中复用） */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

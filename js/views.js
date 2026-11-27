@@ -1,4 +1,4 @@
-/* 每日记账 · 视图渲染（返回 HTML 字符串） */
+/* 奶娃记账 · 视图渲染（返回 HTML 字符串） */
 (function (root) {
   'use strict';
 
@@ -812,7 +812,7 @@
           ctx.android ? (ctx.notificationAccess === false ? '通知使用权未授予' : '还没有通知记录') : '仅 Android 安装版可用',
           ctx.android
             ? ctx.notificationAccess === false
-              ? '请先到系统设置授予每日记账通知使用权。'
+              ? '请先到系统设置授予奶娃记账通知使用权。'
               : '让手机收到一条通知，再回来点「刷新」。如果这里一直为空，说明系统没有把通知交给监听服务。'
             : '通知记录需要 Android 通知监听服务。',
           ctx.android ? '<button type="button" class="btn ghost" data-act="refresh-notification-log">刷新</button>' : ''
@@ -1012,7 +1012,7 @@
       (captureStatus.lastRebindError ? '<p class="field-hint">上次重绑错误：' + esc(captureStatus.lastRebindError) + '</p>' : '') +
       (!diagComponent ? '<div class="alert warn" role="alert">通知监听组件被系统禁用了，点「一键修复监听」尝试恢复。</div>' : '') +
       (automationEnabled && permissionOn && !diagConnected
-        ? '<div class="alert warn" role="alert">通知监听服务没有连接。可先点「重新绑定监听」，仍不行就重启手机，并在系统设置里允许每日记账后台活动。</div>'
+        ? '<div class="alert warn" role="alert">通知监听服务没有连接。可先点「重新绑定监听」，仍不行就重启手机，并在系统设置里允许奶娃记账后台活动。</div>'
         : '') +
       (automationEnabled && permissionOn && !diagKeepAlive
         ? '<div class="alert warn" role="alert">后台保活没有运行。退出应用后系统可能杀掉监听；点「启动后台保活」，并在 Huawei 启动管理/电池设置中放行。</div>'
@@ -1035,7 +1035,7 @@
       '<button type="button" class="btn ghost sm" data-act="reset-diagnostics">重置诊断</button>' +
       '</div>' +
       '<p class="field-hint">「重新绑定监听」仅在未连接时建议使用；已连接时强制重绑会短暂中断，应用会二次确认。自动记账开启时会显示一条低优先级常驻通知用于后台保活，关闭自动记账后自动消失。「生成测试通知」会加入一条测试微信支付（¥25.80），用来确认解析和入账链路是否正常。</p>' +
-      '<p class="field-hint">Huawei/荣耀还需在系统「应用启动管理」中把每日记账设为手动管理，允许自启动、关联启动、后台活动；否则系统仍可能杀掉保活服务。</p>' +
+      '<p class="field-hint">Huawei/荣耀还需在系统「应用启动管理」中把奶娃记账设为手动管理，允许自启动、关联启动、后台活动；否则系统仍可能杀掉保活服务。</p>' +
       '</details>';
     const automationSection = ctx.android
       ? '<section class="card">' +

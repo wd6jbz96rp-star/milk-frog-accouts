@@ -97,15 +97,15 @@ fn main() {
         .setup(|app| {
             let app_menu = Submenu::with_items(
                 app,
-                "每日记账",
+                "奶娃记账",
                 true,
                 &[
-                    &PredefinedMenuItem::about(app, Some("关于每日记账"), None)?,
+                    &PredefinedMenuItem::about(app, Some("关于奶娃记账"), None)?,
                     &PredefinedMenuItem::separator(app)?,
-                    &PredefinedMenuItem::hide(app, Some("隐藏每日记账"))?,
+                    &PredefinedMenuItem::hide(app, Some("隐藏奶娃记账"))?,
                     &PredefinedMenuItem::hide_others(app, Some("隐藏其他"))?,
                     &PredefinedMenuItem::separator(app)?,
-                    &PredefinedMenuItem::quit(app, Some("退出每日记账"))?,
+                    &PredefinedMenuItem::quit(app, Some("退出奶娃记账"))?,
                 ],
             )?;
             let edit_menu = Submenu::with_items(
@@ -142,5 +142,5 @@ fn main() {
             pick_import_file
         ])
         .run(tauri::generate_context!())
-        .expect("启动每日记账失败");
+        .expect("启动奶娃记账失败");
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 每日记账 · 浏览器自检脚本（开发用，零依赖）
+ * 奶娃记账 · 浏览器自检脚本（开发用，零依赖）
  *
  * 通过 Chrome DevTools Protocol 打开页面、检查布局溢出、截取多尺寸截图。
  * 用法：node tools/check-ui.mjs [url] [输出目录]

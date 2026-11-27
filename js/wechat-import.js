@@ -1,4 +1,4 @@
-/* 每日记账 · 微信支付 xlsx 账单导入（纯逻辑 + SheetJS 适配） */
+/* 奶娃记账 · 微信支付 xlsx 账单导入（纯逻辑 + SheetJS 适配） */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./core.js'), require('./automation.js'), root);

@@ -1,4 +1,4 @@
-/* 每日记账 · 自动记账解析与决策（纯逻辑，可在 Node 中测试） */
+/* 奶娃记账 · 自动记账解析与决策（纯逻辑，可在 Node 中测试） */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./core.js'));

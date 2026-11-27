@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * 每日记账 · 桌面安装版自检（开发用）
+ * 奶娃记账 · 桌面安装版自检（开发用）
  * 先运行安装版并开启调试端口：
  *   env -u ELECTRON_RUN_AS_NODE DKA_REMOTE_DEBUG=9555 \
  *     DKA_USER_DATA=./.build/mac-test-data \
- *     "dist/mac-arm64/每日记账.app/Contents/MacOS/每日记账" --no-sandbox
+ *     "dist/mac-arm64/奶娃记账.app/Contents/MacOS/奶娃记账" --no-sandbox
  * 再执行：node tools/check-desktop.mjs [port]
  *
  * 说明：--no-sandbox 只用于本机受限环境下的自检，正式安装版不需要该参数。
@@ -70,7 +70,7 @@ async function main() {
   await page.send('Runtime.enable');
 
   console.log('桌面安装版自检:');
-  check('页面标题正确', String(await evaluate(page, 'document.title')).indexOf('每日记账') !== -1);
+  check('页面标题正确', String(await evaluate(page, 'document.title')).indexOf('奶娃记账') !== -1);
   check('原生桥已注入', (await evaluate(page, '!!(window.DesktopBridge && window.DesktopBridge.saveTextFile)')) === true);
 
   // 清空测试数据并验证记账持久化

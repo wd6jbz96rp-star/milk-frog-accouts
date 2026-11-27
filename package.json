@@ -1,8 +1,8 @@
 {
   "name": "daily-keeping-accounts",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "private": true,
-  "description": "每日记账：离线可用、可安装的本地记账应用（macOS / Windows / Android）",
+  "description": "奶娃记账：离线可用的本地记账应用（Android）",
   "scripts": {
     "dev": "node serve.mjs --port 4173",
     "dev:mac": "bash tools/dev-mac.sh",

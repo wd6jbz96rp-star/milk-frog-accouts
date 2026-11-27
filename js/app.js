@@ -1,4 +1,4 @@
-/* 每日记账 · 应用层：路由、交互、导入导出 */
+/* 奶娃记账 · 应用层：路由、交互、导入导出 */
 (function () {
   'use strict';
 
@@ -136,7 +136,7 @@
     updateNav();
     applyUiStyle(ctx.settings.uiStyle);
     applyTheme(ctx.settings.theme);
-    document.title = ROUTE_TITLES[state.route] + ' · 每日记账';
+    document.title = ROUTE_TITLES[state.route] + ' · 奶娃记账';
 
     if (state.focusSearch) {
       const input = $('#searchInput');
@@ -736,9 +736,9 @@
     openModal(
       '<div class="modal-form">' +
         '<h2 class="modal-title">开启自动记账</h2>' +
-        '<p class="modal-text">每日记账会读取你授权的通知，自动识别微信、支付宝、云闪付和银行 App 的支付通知，并在本机解析。</p>' +
+        '<p class="modal-text">奶娃记账会读取你授权的通知，自动识别微信、支付宝、云闪付和银行 App 的支付通知，并在本机解析。</p>' +
         '<ul class="about-list">' +
-        '<li>需要在系统「通知使用权」里勾选每日记账。</li>' +
+        '<li>需要在系统「通知使用权」里勾选奶娃记账。</li>' +
         '<li>通知内容只在手机本地处理，不上传、不联网。</li>' +
         '<li>原始通知最多保留 14 天 / 1000 条，可随时清空。</li>' +
         '<li>高置信度交易自动入账，其余进入待确认。</li>' +

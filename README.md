@@ -1,4 +1,4 @@
-# 每日记账
+# 奶娃记账
 
 一个**完全离线**的本地记账应用：手动记一笔、按天/按月看明细、日历净收支、月/年统计、微信账单导入，以及 5 套可切换界面风格。
 
@@ -55,7 +55,7 @@ http://localhost:4173/?demo=1
 bash tools/build-android.sh
 ```
 
-产物：`dist/每日记账-<version>.apk`。
+产物：`dist/奶娃记账-<version>.apk`。
 
 发布签名需要本地的 `android/key.properties` 和 `android/keystore/release.jks`：
 
