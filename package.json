@@ -1,6 +1,6 @@
 {
   "name": "daily-keeping-accounts",
-  "version": "1.5.0",
+  "version": "1.5.2",
   "private": true,
   "description": "奶娃记账：离线可用的本地记账应用（Android）",
   "scripts": {

@@ -58,6 +58,8 @@
     pendingImport: null,
     pendingWechatImport: null,
     pickerMonth: null,
+    dateSwipe: null,
+    suppressDayPickerUntil: 0,
     testParsed: null,
     notificationLog: [],
     enableAfterPermission: false,
@@ -1838,6 +1840,7 @@
           setListView(el.getAttribute('data-view'));
           break;
         case 'open-day-picker':
+          if (Date.now() < state.suppressDayPickerUntil) break;
           openDayPicker();
           break;
         case 'day-next':
@@ -2348,6 +2351,28 @@
         const file = this.files && this.files[0];
         resetFileInput(this);
         onWechatFile(file);
+      });
+    }
+
+    const viewEl = document.getElementById('view');
+    if (viewEl) {
+      viewEl.addEventListener('pointerdown', function (event) {
+        const target = event.target && event.target.closest ? event.target.closest('.day-date-btn') : null;
+        if (!target || (event.button !== undefined && event.button !== 0)) return;
+        state.dateSwipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      });
+      viewEl.addEventListener('pointerup', function (event) {
+        const start = state.dateSwipe;
+        state.dateSwipe = null;
+        if (!start || start.id !== event.pointerId) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        state.suppressDayPickerUntil = Date.now() + 500;
+        changeDay(dx < 0 ? 1 : -1);
+      });
+      viewEl.addEventListener('pointercancel', function () {
+        state.dateSwipe = null;
       });
     }
 

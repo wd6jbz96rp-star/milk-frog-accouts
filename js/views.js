@@ -570,17 +570,6 @@
     );
   }
 
-  function categoryRankCard(items, type, scopeLabel) {
-    const label = type === 'income' ? '收入' : '支出';
-    return (
-      '<section class="card stats-rank-card">' +
-      '<div class="card-head"><h2 class="card-title">' + label + '分类排行</h2>' +
-      '<span class="card-sub">' + esc(scopeLabel) + ' · ' + items.length + ' 类</span></div>' +
-      (items.length ? rankBars(items) : emptyState('📊', '还没有' + label + '记录', '这一年的账目还不足以形成排行。', '')) +
-      '</section>'
-    );
-  }
-
   function monthlyNetRank(series) {
     const hasData = series.some(function (m) {
       return m.count > 0;
@@ -656,7 +645,6 @@
         '<div class="page stats-page">' +
         statsHeader(ctx) +
         donutCard(items, total, type, '本年') +
-        categoryRankCard(items, type, '本年') +
         '<section class="card stats-month-rank">' +
         '<div class="card-head"><h2 class="card-title">12 个月净额排行</h2><span class="card-sub">收入 - 支出</span></div>' +
         monthlyNetRank(months) +

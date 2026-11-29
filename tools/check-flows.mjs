@@ -318,6 +318,26 @@ async function main() {
     check('前一天无账目时不显示底部加号', (await evaluate("document.querySelectorAll('.list-add').length")) === 0);
     await click('[data-act="day-next"]');
     check('回到今天', (await evaluate("(document.querySelector('.day-date-main') || {}).textContent")) === todayStr.replace(/-/g, '/'));
+    const beforeSwipe = await evaluate("(document.querySelector('.day-date-main') || {}).textContent");
+    await evaluate(`(() => {
+      const el = document.querySelector('.day-date-btn');
+      const opts = (x, type) => new PointerEvent(type, { bubbles: true, clientX: x, clientY: 120, pointerId: 7, pointerType: 'touch', button: 0, buttons: type === 'pointerdown' ? 1 : 0 });
+      el.dispatchEvent(opts(300, 'pointerdown'));
+      el.dispatchEvent(opts(90, 'pointerup'));
+      return 'ok';
+    })()`);
+    await wait(250);
+    const afterSwipe = await evaluate("(document.querySelector('.day-date-main') || {}).textContent");
+    check('左滑切换到后一天', afterSwipe !== beforeSwipe, beforeSwipe + ' -> ' + afterSwipe);
+    await evaluate(`(() => {
+      const el = document.querySelector('.day-date-btn');
+      const opts = (x, type) => new PointerEvent(type, { bubbles: true, clientX: x, clientY: 120, pointerId: 8, pointerType: 'touch', button: 0, buttons: type === 'pointerdown' ? 1 : 0 });
+      el.dispatchEvent(opts(90, 'pointerdown'));
+      el.dispatchEvent(opts(300, 'pointerup'));
+      return 'ok';
+    })()`);
+    await wait(250);
+    check('右滑切回前一天', (await evaluate("(document.querySelector('.day-date-main') || {}).textContent")) === beforeSwipe);
     check('今天账目恢复', (await evaluate("document.querySelectorAll('.entry-row').length")) === 1);
     check('今天恢复底部加号', (await evaluate("document.querySelectorAll('.list-add').length")) === 1);
     await click('[data-act="list-view"][data-view="month"]');
@@ -424,7 +444,7 @@ async function main() {
     await click('[data-act="stats-mode"][data-mode="year"]');
     check('切到年模式', (await evaluate("(document.querySelector('[data-act=\"stats-mode\"].active') || {}).textContent")) === '年');
     check('年模式有 12 个月净额排行', (await evaluate("document.querySelectorAll('.net-rank-row').length")) === 12);
-    check('年模式有分类排行', (await evaluate("document.querySelectorAll('.rank-row').length")) >= 1);
+    check('年模式不再显示分类排行', (await evaluate("document.querySelectorAll('.rank-row').length")) === 0);
     check('年模式写入设置', (await readSettings()).statsMode === 'year');
     await page.send('Page.reload');
     await sleep(900);

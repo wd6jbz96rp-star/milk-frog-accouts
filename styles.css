@@ -2317,6 +2317,7 @@ html[data-theme='dark'] .confidence.mid {
 .day-date-btn {
   flex: 1;
   min-width: 0;
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
