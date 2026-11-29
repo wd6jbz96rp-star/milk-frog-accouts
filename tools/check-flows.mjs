@@ -338,6 +338,11 @@ async function main() {
     })()`);
     await wait(250);
     check('右滑切回前一天', (await evaluate("(document.querySelector('.day-date-main') || {}).textContent")) === beforeSwipe);
+    check('日期组件有左箭头', (await evaluate("!!document.querySelector('[data-act=day-prev]')")) === true);
+    await click('[data-act="day-prev"]');
+    check('左箭头切到前一天', (await evaluate("(document.querySelector('.day-date-main') || {}).textContent")) !== beforeSwipe);
+    await click('[data-act="day-next"]');
+    check('右箭头切回今天', (await evaluate("(document.querySelector('.day-date-main') || {}).textContent")) === beforeSwipe);
     check('今天账目恢复', (await evaluate("document.querySelectorAll('.entry-row').length")) === 1);
     check('今天恢复底部加号', (await evaluate("document.querySelectorAll('.list-add').length")) === 1);
     await click('[data-act="list-view"][data-view="month"]');

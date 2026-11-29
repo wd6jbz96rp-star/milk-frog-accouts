@@ -162,7 +162,8 @@
     const label = core.relativeDayLabel(date, today);
     return (
       '<div class="day-nav">' +
-      '<button type="button" class="day-date-btn" data-act="open-day-picker" aria-label="选择明细日期">' +
+      '<button type="button" class="icon-btn" data-act="day-prev" aria-label="前一天">‹</button>' +
+      '<button type="button" class="day-date-btn" data-act="open-day-picker" aria-label="选择明细日期；左右滑动切换日期">' +
       '<span class="day-date-main">' + esc(date.replace(/-/g, '/')) + '</span>' +
       '<span class="day-date-sub">' + esc(label) + '</span>' +
       '</button>' +

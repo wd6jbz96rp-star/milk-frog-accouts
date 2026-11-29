@@ -1843,6 +1843,9 @@
           if (Date.now() < state.suppressDayPickerUntil) break;
           openDayPicker();
           break;
+        case 'day-prev':
+          changeDay(-1);
+          break;
         case 'day-next':
           changeDay(1);
           break;
