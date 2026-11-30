@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PROTOTYPE · 统计页自由仪表盘编辑态</title>
+<style>
+  :root {
+    --bg: #fbf6ee;
+    --surface: #fffdf8;
+    --surface-2: #f5ecdf;
+    --border: #eadfce;
+    --text: #3d372f;
+    --muted: #8c7e6e;
+    --primary: #e8795a;
+    --primary-soft: #fde8dd;
+    --expense: #dd6b5e;
+    --expense-soft: #fbe9e4;
+    --income: #5f9c7c;
+    --income-soft: #e7f3eb;
+    --warn: #b3772f;
+    --shadow: 0 1px 0 rgba(122, 94, 68, 0.04), 0 10px 24px rgba(122, 94, 68, 0.08);
+    --radius: 22px;
+    --font: 'SF Pro Rounded', 'Nunito', ui-rounded, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #e7dfd2;
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .phone {
+    width: 100%;
+    max-width: 430px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    box-shadow: 0 0 0 1px rgba(122, 94, 68, 0.06), 0 18px 60px rgba(122, 94, 68, 0.12);
+  }
+  @media (min-width: 720px) {
+    body { padding: 24px 0 90px; }
+    .phone { min-height: calc(100vh - 114px); border-radius: 30px; overflow: hidden; }
+    .switcher { bottom: 18px; }
+    .toast { bottom: 64px; }
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-bottom: 1px dashed var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-mark {
+    width: 27px; height: 27px; border-radius: 10px;
+    background: linear-gradient(135deg, #f7bd77, #e8795a);
+    color: #fff; display: grid; place-items: center;
+    font-size: 15px; font-weight: 800;
+    box-shadow: 0 6px 14px rgba(232, 121, 90, 0.24);
+  }
+  .proto-chip {
+    font-size: 9px; letter-spacing: 0.1em; font-weight: 700;
+    color: var(--muted); border: 1px dashed var(--border);
+    border-radius: 999px; padding: 4px 8px; background: var(--surface);
+  }
+  .page { padding: 14px 16px 10px; flex: 1 0 auto; }
+  .proto-note {
+    font-size: 10.5px; line-height: 1.5; color: var(--muted);
+    background: var(--surface-2); border-radius: 12px;
+    padding: 7px 10px; margin-bottom: 12px; text-align: center;
+  }
+  .page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 10px; }
+  .page-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; }
+  .head-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 650;
+    box-shadow: none;
+  }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(232, 121, 90, 0.22); }
+  .btn.ghost { background: var(--surface); border-color: var(--border); }
+  .btn.sm { padding: 7px 12px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .autosave { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+  .edit-hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .link-btn { border: none; background: none; color: var(--primary); font-size: 12px; font-weight: 650; padding: 4px 2px; }
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+  .chart-card.editing {
+    border-color: rgba(232, 121, 90, 0.45);
+    box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow);
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  .chart-card.pressing { transform: scale(0.995); }
+  .chart-card.dragging { opacity: 0.62; transform: scale(0.985); box-shadow: 0 16px 34px rgba(122, 94, 68, 0.18); touch-action: none; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .chart-head { display: flex; align-items: flex-start; gap: 8px; }
+  .drag-handle {
+    flex: 0 0 auto; width: 28px; height: 34px; padding: 0;
+    border: none; background: transparent; color: var(--muted);
+    font-size: 19px; line-height: 1; display: grid; place-items: center;
+    touch-action: none; cursor: grab; user-select: none;
+  }
+  .drag-handle:active { cursor: grabbing; color: var(--primary); }
+  .chart-title-wrap { flex: 1; min-width: 0; }
+  .chart-title { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .chart-sub { margin: 3px 0 0; font-size: 10.5px; color: var(--muted); }
+  .card-actions { display: flex; gap: 5px; flex: 0 0 auto; }
+  .icon-btn {
+    width: 28px; height: 28px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 9px;
+    display: grid; place-items: center; font-size: 14px; line-height: 1; padding: 0;
+  }
+  .icon-btn.danger { color: var(--expense); }
+  .icon-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .chart-body { margin-top: 10px; }
+  .chart-body svg { width: 100%; height: auto; display: block; }
+  .chart-grid { stroke: var(--border); stroke-width: 1; }
+  .chart-zero { stroke: var(--muted); stroke-dasharray: 3 3; opacity: 0.6; }
+  .chart-axis { fill: var(--muted); font-size: 10px; font-family: var(--font); }
+  .donut-chart { max-width: 190px; margin: 0 auto; }
+  .donut-label { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+  .donut-value { fill: var(--text); font-size: 15px; font-weight: 800; font-family: var(--font); }
+  .mock-line { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .mock-line.expense { stroke: var(--expense); }
+  .mock-line.income { stroke: var(--income); }
+  .mock-line.net { stroke: var(--primary); }
+  .mock-dot { fill: var(--surface); stroke-width: 2.2; }
+  .mock-dot.expense { stroke: var(--expense); }
+  .mock-dot.income { stroke: var(--income); }
+  .mock-dot.net { stroke: var(--primary); }
+  .mock-bar { rx: 3; }
+  .mock-bar.expense { fill: var(--expense); }
+  .mock-bar.income { fill: var(--income); }
+  .mock-bar.positive { fill: var(--income); }
+  .mock-bar.negative { fill: var(--expense); }
+  .rank-list { display: flex; flex-direction: column; gap: 8px; }
+  .rank-row { display: flex; flex-direction: column; gap: 4px; }
+  .rank-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 11px; }
+  .rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .rank-amt { flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rank-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .rank-fill { display: block; height: 100%; border-radius: 999px; }
+  .chart-empty {
+    border: 1px dashed var(--border); border-radius: 16px;
+    background: var(--surface-2); text-align: center;
+    padding: 20px 12px; color: var(--muted);
+  }
+  .chart-empty .ce-icon { font-size: 26px; }
+  .chart-empty p { margin: 6px 0 2px; font-size: 12px; color: var(--text); font-weight: 650; }
+  .chart-empty small { font-size: 10.5px; }
+  .add-chart {
+    width: 100%; margin-top: 12px; padding: 14px;
+    border: 1.5px dashed var(--border); border-radius: 18px;
+    background: transparent; color: var(--primary); font-size: 14px; font-weight: 700;
+  }
+  .add-chart:disabled { color: var(--muted); cursor: not-allowed; }
+  .empty {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 34px 18px; text-align: center;
+  }
+  .empty-icon { font-size: 36px; }
+  .empty h2 { margin: 10px 0 4px; font-size: 17px; }
+  .empty p { margin: 0 auto 16px; max-width: 260px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .empty-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .edit-list { display: flex; flex-direction: column; gap: 8px; }
+  .edit-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 10px 10px 10px 12px;
+    box-shadow: var(--shadow);
+  }
+  .row-index {
+    flex: 0 0 auto; width: 22px; height: 22px; border-radius: 8px;
+    background: var(--surface-2); color: var(--muted);
+    display: grid; place-items: center; font-size: 10px; font-weight: 700;
+  }
+  .row-main { flex: 1; min-width: 0; }
+  .row-main strong { display: block; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-main small { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .state-panel { margin-top: 18px; }
+  .state-panel summary { font-size: 11px; color: var(--muted); cursor: pointer; }
+  .state-panel pre {
+    margin: 8px 0 0; max-height: 180px; overflow: auto;
+    background: var(--surface-2); border-radius: 12px; padding: 10px;
+    font-size: 10px; line-height: 1.5; color: var(--text);
+  }
+  .tabbar {
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 9px 8px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px dashed var(--border); background: var(--surface);
+    position: relative; z-index: 10; flex: 0 0 auto;
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 17px; color: var(--muted); line-height: 1; }
+  .tab small { font-size: 9.5px; font-weight: 650; }
+  .tab.active { color: var(--primary); }
+  .switcher {
+    position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%);
+    z-index: 60; display: flex; align-items: center; gap: 4px;
+    background: #1f2630; color: #fff; border-radius: 999px; padding: 5px 7px;
+    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.28);
+    font-size: 11.5px; max-width: calc(100vw - 20px); white-space: nowrap;
+  }
+  .switcher button {
+    border: none; background: transparent; color: #fff;
+    padding: 5px 7px; font-size: 13px; line-height: 1; border-radius: 999px;
+  }
+  .switcher button:hover { background: rgba(255, 255, 255, 0.1); }
+  .switcher .variant-label { min-width: 104px; text-align: center; font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+  .switcher .sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.22); margin: 0 2px; }
+  .switcher .aux { font-size: 10.5px; color: #d7dde5; }
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(31, 38, 48, 0.34);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sheet {
+    width: min(430px, 100vw); max-height: 90vh;
+    background: var(--surface); border-radius: 24px 24px 0 0;
+    box-shadow: 0 -18px 50px rgba(16, 24, 40, 0.25);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    animation: sheet-in 0.22s ease-out;
+  }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-grab { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 8px auto 0; flex: 0 0 auto; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 6px; flex: 0 0 auto; }
+  .sheet-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .sheet-body { padding: 4px 18px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .sheet-foot {
+    display: flex; gap: 10px; padding: 10px 18px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px dashed var(--border); background: var(--surface); flex: 0 0 auto;
+  }
+  .sheet-foot .btn { flex: 1; padding: 11px 14px; }
+  .field { margin-top: 13px; }
+  .field > label { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .field .hint { font-weight: 500; color: var(--muted); font-size: 10.5px; }
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 7px; }
+  .type-btn {
+    text-align: left; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .type-btn .t-icon { font-size: 16px; line-height: 1.2; }
+  .type-btn b { font-size: 12px; }
+  .type-btn small { font-size: 9.5px; color: var(--muted); }
+  .type-btn.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1px var(--primary); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 6px 10px; font-size: 11.5px;
+  }
+  .chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+  .chip:disabled { opacity: 0.32; cursor: not-allowed; text-decoration: line-through; }
+  .input {
+    width: 100%; margin-top: 7px; padding: 9px 10px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); font-size: 13px; outline: none;
+  }
+  .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .char-count { margin-top: 4px; text-align: right; font-size: 9.5px; color: var(--muted); }
+  .preview {
+    margin-top: 7px; padding: 6px 8px; border: 1px dashed var(--border);
+    border-radius: 16px; background: var(--surface-2);
+  }
+  .preview-field { margin-top: 2px; }
+  .preview-caption { text-align: center; font-size: 10.5px; font-weight: 700; margin-bottom: 0; }
+  .preview .donut-chart { max-width: 96px; }
+  .preview .rank-list { gap: 5px; }
+  .form-error { margin: 8px 0 0; font-size: 11px; color: var(--expense); }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 90; background: rgba(31, 38, 48, 0.4);
+    display: grid; place-items: center; padding: 20px;
+  }
+  .modal {
+    width: min(340px, 100%); background: var(--surface); border-radius: 22px;
+    padding: 20px; box-shadow: 0 24px 60px rgba(16, 24, 40, 0.28);
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.65; }
+  .modal-actions { display: flex; gap: 9px; margin-top: 18px; }
+  .modal-actions .btn { flex: 1; }
+  .toast {
+    position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%);
+    z-index: 95; display: flex; align-items: center; gap: 12px;
+    background: #1f2630; color: #fff; border-radius: 999px;
+    padding: 9px 14px; font-size: 11.5px; max-width: calc(100vw - 24px);
+    box-shadow: 0 12px 30px rgba(16, 24, 40, 0.3);
+  }
+  .toast button { border: none; background: none; color: #f7bd77; font-weight: 700; font-size: 11.5px; padding: 0; }
+  @media (max-width: 380px) {
+    .page { padding: 12px 12px 8px; }
+    .page-title { font-size: 23px; }
+    .chart-card { padding: 13px; border-radius: 20px; }
+    .chart-title { font-size: 14px; }
+    .btn { padding: 7px 11px; font-size: 12px; }
+    .btn.sm { padding: 6px 10px; font-size: 11.5px; }
+    .switcher { font-size: 10.5px; gap: 2px; padding: 4px 5px; }
+    .switcher .variant-label { min-width: 86px; }
+    .switcher button { padding: 4px 5px; font-size: 12px; }
+    .switcher .aux { font-size: 9.5px; }
+    .sheet-body { padding: 4px 14px 12px; }
+    .sheet-head { padding: 8px 14px 4px; }
+    .sheet-foot { padding: 9px 14px calc(10px + env(safe-area-inset-bottom)); }
+    .type-grid { gap: 6px; }
+    .type-btn { padding: 8px; }
+    .chip { padding: 5px 9px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+
+<div class="switcher" id="switcher" aria-label="原型方案切换">
+  <button data-act="prev-variant" aria-label="上一个方案">‹</button>
+  <span class="variant-label" id="variant-label">A · 草稿式</span>
+  <button data-act="next-variant" aria-label="下一个方案">›</button>
+  <span class="sep"></span>
+  <button class="aux" data-act="toggle-nodata">无数据</button>
+  <button class="aux" data-act="reset-demo">重置</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     PROTOTYPE · 统计页自由仪表盘编辑态
+     问题：编辑态、拖拽、抽屉、删除/恢复默认、空态怎么交互？
+     三种方案：
+       A 草稿式：改完点「完成」，可取消
+       B 即时式：每步自动保存，只能「完成」
+       C 列表式：用 ↑↓ 排序，点行编辑
+     不接真实数据；状态只在内存。底部切换方案。
+     ============================================================ */
+
+  const BASE = [
+    { id: 'dash-expense-donut', type: 'donut', dimension: 'category', metric: 'expense', range: 'this-month', title: '' },
+    { id: 'dash-daily-net', type: 'line', dimension: 'day', metric: 'net', range: 'this-month', title: '' },
+    { id: 'dash-category-rank', type: 'rank', dimension: 'category', metric: 'expense', range: 'this-year', title: '' },
+    { id: 'dash-monthly-net', type: 'rank', dimension: 'month', metric: 'net', range: 'this-year', title: '12 个月净额排行' },
+  ];
+
+  const VARIANTS = {
+    A: { name: '草稿式', desc: '改完点完成，可取消' },
+    B: { name: '即时式', desc: '每步自动保存' },
+    C: { name: '列表式', desc: '上下按钮排序' },
+  };
+
+  const TYPE_LABEL = { donut: '环形占比', line: '折线趋势', bar: '竖向柱状', rank: '横向排行' };
+  const TYPE_ICON = { donut: '◎', line: '↗', bar: '▥', rank: '☰' };
+  const TYPE_DESC = { donut: '看构成', line: '看趋势', bar: '看对比', rank: '看排名' };
+  const DIM_LABEL = { category: '分类', account: '账户', day: '日', month: '月' };
+  const METRIC_LABEL = { expense: '支出', income: '收入', net: '净额' };
+  const RANGE_LABEL = {
+    'this-month': '本月', 'this-year': '本年',
+    'last-3m': '近3月', 'last-6m': '近6月', 'last-12m': '近12月',
+    all: '全部', month: '指定月份', year: '指定年份',
+  };
+  const ALL_RANGES = ['this-month', 'this-year', 'last-3m', 'last-6m', 'last-12m', 'all', 'month', 'year'];
+  const TYPE_DEFAULTS = {
+    donut: { dimension: 'category', metric: 'expense', range: 'this-month' },
+    line: { dimension: 'day', metric: 'net', range: 'this-month' },
+    bar: { dimension: 'month', metric: 'expense', range: 'last-6m' },
+    rank: { dimension: 'category', metric: 'expense', range: 'this-year' },
+  };
+  const CAT_COLORS = ['#f97316', '#0ea5e9', '#ec4899', '#8b5cf6', '#14b8a6', '#f59e0b'];
+
+  const state = {
+    variant: 'B',
+    charts: clone(BASE),
+    draft: null,
+    mode: 'view', // view | edit
+    noData: false,
+    sheet: { open: false, mode: 'add', id: null, form: null },
+    confirm: null,
+    toast: null,
+    toastTimer: null,
+    drag: null,
+    suppressClickUntil: 0,
+  };
+
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function uid() { return 'chart_' + Math.random().toString(36).slice(2, 8); }
+  function currentMonth() { return new Date().toISOString().slice(0, 7); }
+  function currentYear() { return String(new Date().getFullYear()); }
+  function chartsRef() { return state.variant === 'A' && state.mode === 'edit' ? state.draft : state.charts; }
+  function setCharts(next) {
+    if (state.variant === 'A' && state.mode === 'edit') state.draft = next;
+    else state.charts = next;
+  }
+  function findChart(id) { return chartsRef().find(function (c) { return c.id === id; }); }
+  function titleOf(c) { return (c.title && c.title.trim()) || autoTitle(c); }
+
+  function rangeLabel(c) {
+    if (c.range === 'month') {
+      if (c.anchor && /^\d{4}-\d{2}$/.test(c.anchor)) {
+        return c.anchor.slice(0, 4) + '年' + Number(c.anchor.slice(5, 7)) + '月';
+      }
+      return '指定月份';
+    }
+    if (c.range === 'year') return (c.anchor || '指定年份') + (c.anchor ? '年' : '');
+    return RANGE_LABEL[c.range] || c.range;
+  }
+
+  function autoTitle(c) {
+    const r = rangeLabel(c);
+    const m = METRIC_LABEL[c.metric] || '支出';
+    if (c.type === 'donut') return r + m + '构成';
+    if (c.type === 'line') return r + (c.dimension === 'day' ? '每日' : '每月') + m;
+    if (c.type === 'bar') return c.dimension === 'day' ? r + '每日' + m : r + m;
+    if (c.dimension === 'category' || c.dimension === 'account') return r + DIM_LABEL[c.dimension] + m + '排行';
+    if (c.dimension === 'day') return r + '每日' + m + '排行';
+    return r + m + '排行';
+  }
+
+  function subtitle(c) {
+    return DIM_LABEL[c.dimension] + ' · ' + METRIC_LABEL[c.metric] + ' · ' + rangeLabel(c);
+  }
+
+  function allowedDims(type, metric) {
+    if (type === 'donut') return ['category', 'account'];
+    if (type === 'line' || type === 'bar') return ['day', 'month'];
+    if (type === 'rank') return metric === 'net' ? ['account', 'day', 'month'] : ['category', 'account'];
+    return [];
+  }
+  function allowedMetrics(type, dim) {
+    if (type === 'donut') return ['expense', 'income'];
+    if (type === 'line' || type === 'bar') return ['expense', 'income', 'net'];
+    if (type === 'rank') {
+      if (dim === 'category') return ['expense', 'income'];
+      if (dim === 'account') return ['expense', 'income', 'net'];
+      return ['net'];
+    }
+    return [];
+  }
+  function allowedRanges(type, dim) {
+    if (type === 'donut') return ALL_RANGES.slice();
+    if (type === 'rank') {
+      if (dim === 'category' || dim === 'account' || dim === 'day') return ALL_RANGES.slice();
+      if (dim === 'month') return ['last-3m', 'last-6m', 'last-12m', 'this-year', 'year', 'all'];
+    }
+    if (type === 'line' && dim === 'day') return ALL_RANGES.filter(function (r) { return r !== 'all'; });
+    if (type === 'bar' && dim === 'day') return ['this-month', 'last-3m', 'month'];
+    if ((type === 'line' || type === 'bar') && dim === 'month') {
+      return ['last-3m', 'last-6m', 'last-12m', 'this-year', 'year', 'all'];
+    }
+    return [];
+  }
+  function comboAllowed(type, dim, metric) {
+    if (!TYPE_LABEL[type] || !DIM_LABEL[dim] || !METRIC_LABEL[metric]) return false;
+    return allowedDims(type, metric).indexOf(dim) !== -1 && allowedMetrics(type, dim).indexOf(metric) !== -1;
+  }
+
+  function formError() {
+    const f = state.sheet.form;
+    if (!f) return '';
+    if (!comboAllowed(f.type, f.dimension, f.metric)) return '当前图表类型不支持这个「维度 × 指标」组合';
+    if (allowedRanges(f.type, f.dimension).indexOf(f.range) === -1) return '当前维度不支持这个时间范围';
+    if (f.range === 'month' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(f.anchor || '')) return '请选择指定月份';
+    if (f.range === 'year' && !/^\d{4}$/.test(f.anchor || '')) return '请输入 4 位年份';
+    if (state.sheet.mode === 'add' && currentCharts().length >= 12) return '最多 12 张图表';
+    return '';
+  }
+  function canSave() { return !formError(); }
+  function currentCharts() { return chartsRef(); }
+
+  /* ---------------- 渲染 ---------------- */
+
+  function render() {
+    const charts = currentCharts();
+    const isEdit = state.mode === 'edit';
+    const variant = state.variant;
+    const app = document.getElementById('app');
+    app.innerHTML =
+      topbarHTML() +
+      '<main class="page">' +
+        '<div class="proto-note">交互原型 · 不接真实数据 · 底部切换 A/B/C 方案</div>' +
+        '<div class="page-head"><h1 class="page-title">统计</h1><div class="head-actions">' + headActionsHTML(isEdit, variant) + '</div></div>' +
+        (isEdit ? editBarHTML(variant) : '') +
+        (isEdit && variant === 'C' ? listHTML(charts) : cardsHTML(charts, isEdit, variant)) +
+        (isEdit ? addButtonHTML(charts) : '') +
+        statePanelHTML(charts, isEdit) +
+      '</main>' +
+      tabbarHTML() +
+      (state.sheet.open ? sheetHTML() : '') +
+      (state.confirm ? confirmHTML() : '') +
+      (state.toast ? toastHTML() : '') +
+      '<div id="drag-live" class="sr-only" aria-live="polite"></div>';
+    updateSwitcher();
+    attachDragHandles();
+  }
+
+  function topbarHTML() {
+    return '<header class="topbar"><div class="brand"><span class="brand-mark">¥</span>奶娃记账</div><span class="proto-chip">PROTOTYPE</span></header>';
+  }
+
+  function headActionsHTML(isEdit, variant) {
+    if (!isEdit) return '<button class="btn primary sm" data-act="enter-edit">自定义</button>';
+    if (variant === 'A') {
+      return '<button class="btn ghost sm" data-act="cancel">取消</button><button class="btn primary sm" data-act="complete">完成</button>';
+    }
+    return '<span class="autosave">已自动保存</span><button class="btn primary sm" data-act="complete">完成</button>';
+  }
+
+  function editBarHTML(variant) {
+    const hint = variant === 'C'
+      ? '用 ↑↓ 调整顺序，点行编辑'
+      : '长按卡片拖动排序 · 点卡片编辑 · × 删除';
+    return '<div class="edit-bar"><span class="edit-hint">' + hint + '</span><button class="link-btn" data-act="restore">恢复默认</button></div>';
+  }
+
+  function cardsHTML(charts, isEdit, variant) {
+    if (!charts.length) return emptyHTML(isEdit);
+    return '<div class="cards">' + charts.map(function (c, i) { return cardHTML(c, i, isEdit, variant); }).join('') + '</div>';
+  }
+
+  function cardHTML(c, index, isEdit, variant) {
+    const editing = isEdit && variant !== 'C';
+    const editAttrs = isEdit ? ' data-act="edit" data-id="' + esc(c.id) + '"' : '';
+    return '<article class="chart-card' + (isEdit ? ' editing' : '') + '" data-id="' + esc(c.id) + '"' + editAttrs + '>' +
+      '<div class="chart-head">' +
+        (editing ? '<button class="drag-handle" data-drag-handle aria-label="拖动排序：鼠标可拖动，聚焦后按上下方向键移动">⠿</button>' : '') +
+        '<div class="chart-title-wrap"><h2 class="chart-title">' + esc(titleOf(c)) + '</h2><p class="chart-sub">' + esc(subtitle(c)) + '</p></div>' +
+        (isEdit
+          ? '<div class="card-actions">' +
+              '<button class="icon-btn" data-act="edit" data-id="' + esc(c.id) + '" aria-label="编辑图表">✎</button>' +
+              '<button class="icon-btn danger" data-act="delete" data-id="' + esc(c.id) + '" aria-label="删除图表">×</button>' +
+            '</div>'
+          : '') +
+      '</div>' +
+      '<div class="chart-body">' + mockChart(c, false) + '</div>' +
+    '</article>';
+  }
+
+  function listHTML(charts) {
+    if (!charts.length) return emptyHTML(true);
+    return '<div class="edit-list">' + charts.map(function (c, i) {
+      return '<div class="edit-row" data-act="edit" data-id="' + esc(c.id) + '">' +
+        '<span class="row-index">' + (i + 1) + '</span>' +
+        '<div class="row-main"><strong>' + esc(titleOf(c)) + '</strong><small>' + esc(subtitle(c)) + '</small></div>' +
+        '<button class="icon-btn" data-act="move-up" data-id="' + esc(c.id) + '" aria-label="上移"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="icon-btn" data-act="move-down" data-id="' + esc(c.id) + '" aria-label="下移"' + (i === charts.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button class="icon-btn" data-act="edit" data-id="' + esc(c.id) + '" aria-label="编辑图表">✎</button>' +
+        '<button class="icon-btn danger" data-act="delete" data-id="' + esc(c.id) + '" aria-label="删除图表">×</button>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function emptyHTML(isEdit) {
+    return '<div class="empty">' +
+      '<div class="empty-icon">📊</div>' +
+      '<h2>还没有统计图</h2>' +
+      '<p>添加一张图，开始搭自己的统计页；也可以先恢复默认 4 张。</p>' +
+      '<div class="empty-actions">' +
+        (isEdit
+          ? '<button class="btn primary" data-act="add">添加第一张</button>'
+          : '<button class="btn primary" data-act="enter-edit">自定义</button>') +
+        '<button class="btn ghost" data-act="restore">恢复默认</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function addButtonHTML(charts) {
+    const atMax = charts.length >= 12;
+    return '<button class="add-chart" data-act="add"' + (atMax ? ' disabled' : '') + '>' +
+      (atMax ? '已达 12 张上限' : '＋ 添加图表') +
+    '</button>';
+  }
+
+  function statePanelHTML(charts, isEdit) {
+    const label = state.variant === 'A' && isEdit ? '查看草稿配置' : '查看当前配置';
+    return '<details class="state-panel"><summary>' + label + '（原型调试）</summary><pre>' + esc(JSON.stringify(charts, null, 2)) + '</pre></details>';
+  }
+
+  function tabbarHTML() {
+    return '<nav class="tabbar">' +
+      '<span class="tab">☰<small>明细</small></span>' +
+      '<span class="tab">▦<small>日历</small></span>' +
+      '<span class="tab active">▥<small>统计</small></span>' +
+      '<span class="tab">⚙<small>设置</small></span>' +
+    '</nav>';
+  }
+
+  /* ---------------- 图表 mock ---------------- */
+
+  function chartEmptyHTML() {
+    return '<div class="chart-empty"><div class="ce-icon">📊</div><p>这段时间还没有记录</p><small>记一笔后这里会出现图表</small></div>';
+  }
+
+  function mockChart(c, isPreview) {
+    if (!isPreview && state.noData) return chartEmptyHTML();
+    if (c.type === 'donut') return donutMock(c);
+    if (c.type === 'line') return lineMock(c);
+    if (c.type === 'bar') return barMock(c);
+    return rankMock(c);
+  }
+
+  function donutMock(c) {
+    const segs = [38, 24, 16, 12, 10];
+    const colors = [CAT_COLORS[0], CAT_COLORS[1], CAT_COLORS[2], CAT_COLORS[3], CAT_COLORS[4]];
+    let acc = 0;
+    let circles = '';
+    segs.forEach(function (pct, i) {
+      circles += '<circle cx="90" cy="90" r="64" fill="none" stroke="' + colors[i] + '" stroke-width="18" ' +
+        'stroke-dasharray="' + pct + ' ' + (100 - pct) + '" stroke-dashoffset="' + (-acc) + '" ' +
+        'pathLength="100" transform="rotate(-90 90 90)"><title>' + esc((c.metric === 'income' ? '收入' : '支出') + ' ' + pct + '%') + '</title></circle>';
+      acc += pct;
+    });
+    const label = METRIC_LABEL[c.metric] || '支出';
+    const total = c.metric === 'income' ? '¥18,200.00' : '¥3,926.50';
+    return '<svg class="donut-chart" viewBox="0 0 180 180" role="img" aria-label="' + esc(label + '构成') + '">' +
+      '<circle cx="90" cy="90" r="64" fill="none" stroke="var(--surface-2)" stroke-width="18"/>' +
+      circles +
+      '<text x="90" y="86" text-anchor="middle" class="donut-label">' + esc(label) + '</text>' +
+      '<text x="90" y="107" text-anchor="middle" class="donut-value">' + esc(total) + '</text>' +
+    '</svg>';
+  }
+
+  function lineMock(c) {
+    const values = [28, 42, 35, 58, 44, 62, 50, 72, 56, 66, 48, 74, 61, 80];
+    const n = values.length;
+    const x0 = 40, x1 = 588, y0 = 30, y1 = 190;
+    const min = 18, max = 86;
+    const x = function (i) { return x0 + (x1 - x0) * i / (n - 1); };
+    const y = function (v) { return y1 - (v - min) / (max - min) * (y1 - y0); };
+    let grid = '';
+    for (let i = 0; i <= 4; i += 1) {
+      const yy = y0 + (y1 - y0) * i / 4;
+      grid += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x1 + '" y2="' + yy + '" class="chart-grid' + (i === 4 ? ' chart-zero' : '') + '"/>';
+    }
+    let points = values.map(function (v, i) { return x(i) + ',' + y(v); }).join(' ');
+    let dots = values.map(function (v, i) { return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="2.6" class="mock-dot ' + esc(c.metric) + '"/>'; }).join('');
+    const labels = [0, 3, 6, 9, 13].map(function (i) {
+      return '<text x="' + x(i) + '" y="' + (y1 + 22) + '" text-anchor="middle" class="chart-axis">' + (i + 1) + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 600 220" role="img" aria-label="' + esc(titleOf(c)) + '">' +
+      grid + labels +
+      '<polyline class="mock-line ' + esc(c.metric) + '" points="' + points + '"/>' +
+      dots +
+    '</svg>';
+  }
+
+  function barMock(c) {
+    const values = [42, 58, 36, 66, 52, 74, 48, 62, 40, 70, 54, 64];
+    const n = values.length;
+    const x0 = 40, x1 = 588, y0 = 26, y1 = 178;
+    const max = 86;
+    const slot = (x1 - x0) / n;
+    const barW = Math.min(18, slot * 0.54);
+    let grid = '';
+    for (let i = 0; i <= 4; i += 1) {
+      const yy = y0 + (y1 - y0) * i / 4;
+      grid += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x1 + '" y2="' + yy + '" class="chart-grid' + (i === 4 ? ' chart-zero' : '') + '"/>';
+    }
+    let bars = '';
+    values.forEach(function (v, i) {
+      const xx = x0 + slot * i + (slot - barW) / 2;
+      const hh = (v / max) * (y1 - y0);
+      bars += '<rect x="' + xx + '" y="' + (y1 - hh) + '" width="' + barW + '" height="' + hh + '" class="mock-bar ' + esc(c.metric) + '"/>';
+    });
+    const labels = [0, 2, 4, 6, 8, 11].map(function (i) {
+      return '<text x="' + (x0 + slot * i + slot / 2) + '" y="' + (y1 + 22) + '" text-anchor="middle" class="chart-axis">' + (i + 1) + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 600 220" role="img" aria-label="' + esc(titleOf(c)) + '">' + grid + bars + labels + '</svg>';
+  }
+
+  function rankMock(c) {
+    const items = c.metric === 'net'
+      ? [
+          { n: '3月', v: 1820 }, { n: '8月', v: 1240 }, { n: '11月', v: 860 },
+          { n: '1月', v: -320 }, { n: '6月', v: -670 }, { n: '9月', v: -980 },
+        ]
+      : [
+          { n: '餐饮', v: 1240 }, { n: '购物', v: 860 }, { n: '交通', v: 520 },
+          { n: '居家', v: 380 }, { n: '娱乐', v: 260 }, { n: '其他', v: 120 },
+        ];
+    const max = items.reduce(function (m, it) { return Math.max(m, Math.abs(it.v)); }, 1);
+    return '<div class="rank-list">' + items.map(function (it, i) {
+      const pct = Math.max(4, Math.round(Math.abs(it.v) / max * 100));
+      const color = c.metric === 'net' ? (it.v >= 0 ? 'var(--income)' : 'var(--expense)') : CAT_COLORS[i % CAT_COLORS.length];
+      const sign = c.metric === 'net' && it.v > 0 ? '+' : '';
+      return '<div class="rank-row">' +
+        '<div class="rank-meta"><span class="rank-name">' + esc(it.n) + '</span>' +
+        '<span class="rank-amt">' + sign + '¥' + Math.abs(it.v).toLocaleString('zh-CN') + (c.metric === 'net' && it.v < 0 ? '' : '') + '</span></div>' +
+        '<div class="rank-track"><span class="rank-fill" style="width:' + pct + '%;background:' + color + '"></span></div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------------- 抽屉 ---------------- */
+
+  function sheetHTML() {
+    const f = state.sheet.form;
+    const isEdit = state.sheet.mode === 'edit';
+    const err = formError();
+    const disabled = err || !canSave();
+    return '<div class="sheet-backdrop" data-act="sheet-close">' +
+      '<div class="sheet" role="dialog" aria-modal="true" aria-label="' + (isEdit ? '编辑图表' : '添加图表') + '">' +
+        '<div class="sheet-grab"></div>' +
+        '<div class="sheet-head"><h2>' + (isEdit ? '编辑图表' : '添加图表') + '</h2><button class="icon-btn" data-act="sheet-close" aria-label="关闭">×</button></div>' +
+        '<div class="sheet-body">' +
+          previewBlockHTML(f) +
+          '<div class="field"><label>图表类型</label><div class="type-grid">' +
+            Object.keys(TYPE_LABEL).map(function (t) {
+              return '<button class="type-btn' + (f.type === t ? ' active' : '') + '" data-act="sheet-type" data-value="' + t + '">' +
+                '<span class="t-icon">' + TYPE_ICON[t] + '</span><b>' + TYPE_LABEL[t] + '</b><small>' + TYPE_DESC[t] + '</small></button>';
+            }).join('') +
+          '</div></div>' +
+          '<div class="field"><label>数据维度</label><div class="chips">' +
+            Object.keys(DIM_LABEL).map(function (d) {
+              const ok = allowedDims(f.type, f.metric).indexOf(d) !== -1;
+              return '<button class="chip' + (f.dimension === d ? ' active' : '') + '" data-act="sheet-dim" data-value="' + d + '"' + (ok ? '' : ' disabled') + '>' + DIM_LABEL[d] + '</button>';
+            }).join('') +
+          '</div></div>' +
+          '<div class="field"><label>指标</label><div class="chips">' +
+            Object.keys(METRIC_LABEL).map(function (m) {
+              const ok = allowedMetrics(f.type, f.dimension).indexOf(m) !== -1;
+              return '<button class="chip' + (f.metric === m ? ' active' : '') + '" data-act="sheet-metric" data-value="' + m + '"' + (ok ? '' : ' disabled') + '>' + METRIC_LABEL[m] + '</button>';
+            }).join('') +
+          '</div></div>' +
+          '<div class="field"><label>时间范围</label><div class="chips">' +
+            ALL_RANGES.map(function (r) {
+              const ok = allowedRanges(f.type, f.dimension).indexOf(r) !== -1;
+              return '<button class="chip' + (f.range === r ? ' active' : '') + '" data-act="sheet-range" data-value="' + r + '"' + (ok ? '' : ' disabled') + '>' + RANGE_LABEL[r] + '</button>';
+            }).join('') +
+          '</div>' +
+          (f.range === 'month'
+            ? '<input class="input" type="month" data-field="anchor" value="' + esc(f.anchor || '') + '" aria-label="指定月份">'
+            : '') +
+          (f.range === 'year'
+            ? '<input class="input" type="number" min="1900" max="2100" data-field="anchor" value="' + esc(f.anchor || '') + '" aria-label="指定年份" placeholder="如 2026">'
+            : '') +
+          '</div>' +
+          '<div class="field"><label>标题 <span class="hint">留空自动</span></label>' +
+            '<input class="input" id="chart-title" data-field="title" maxlength="20" value="' + esc(f.title || '') + '" placeholder="自动：' + esc(autoTitle(f)) + '">' +
+            '<div class="char-count" id="title-count">' + (f.title || '').length + '/20</div>' +
+          '</div>' +
+          (err ? '<p class="form-error">' + esc(err) + '</p>' : '') +
+        '</div>' +
+        '<div class="sheet-foot">' +
+          '<button class="btn ghost" data-act="sheet-close">取消</button>' +
+          '<button class="btn primary" data-act="sheet-save"' + (disabled ? ' disabled' : '') + '>' + (isEdit ? '保存' : '添加') + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function previewBlockHTML(f) {
+    return '<div class="field preview-field"><label>预览</label><div class="preview"><div class="preview-caption" id="preview-caption">' + esc(titleOf(f)) + '</div>' + mockChart(f, true) + '</div></div>';
+  }
+
+  function confirmHTML() {
+    return '<div class="modal-backdrop">' +
+      '<div class="modal" role="dialog" aria-modal="true">' +
+        '<h2>' + esc(state.confirm.title) + '</h2>' +
+        '<p>' + esc(state.confirm.text) + '</p>' +
+        '<div class="modal-actions">' +
+          '<button class="btn ghost" data-act="confirm-cancel">取消</button>' +
+          '<button class="btn primary" data-act="confirm-ok">' + esc(state.confirm.okLabel) + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function toastHTML() {
+    return '<div class="toast"><span>' + esc(state.toast.text) + '</span>' +
+      (state.toast.actionLabel ? '<button data-act="toast-action">' + esc(state.toast.actionLabel) + '</button>' : '') +
+    '</div>';
+  }
+
+  /* ---------------- 动作 ---------------- */
+
+  function enterEdit() {
+    if (state.mode === 'edit') return;
+    state.mode = 'edit';
+    if (state.variant === 'A') state.draft = state.charts.map(function (c) { return clone(c); });
+    render();
+  }
+
+  function completeEdit() {
+    if (state.variant === 'A' && state.draft) {
+      state.charts = state.draft.map(function (c) { return clone(c); });
+      state.draft = null;
+    }
+    state.mode = 'view';
+    showToast('已保存');
+  }
+
+  function cancelEdit() {
+    if (state.variant !== 'A') { state.mode = 'view'; render(); return; }
+    if (!isDirty()) {
+      state.draft = null;
+      state.mode = 'view';
+      render();
+      return;
+    }
+    openConfirm('放弃未保存的修改？', '当前对统计布局的改动不会保存。', '放弃修改', function () {
+      state.draft = null;
+      state.mode = 'view';
+      closeConfirm();
+      render();
+    });
+  }
+
+  function isDirty() {
+    return JSON.stringify(state.draft || []) !== JSON.stringify(state.charts);
+  }
+
+  function openSheet(mode, id) {
+    let form;
+    if (mode === 'add') {
+      const d = TYPE_DEFAULTS.donut;
+      form = { id: '', type: 'donut', dimension: d.dimension, metric: d.metric, range: d.range, anchor: '', title: '' };
+    } else {
+      const c = findChart(id);
+      if (!c) return;
+      form = clone(c);
+      form.anchor = c.range === 'month' || c.range === 'year' ? (c.anchor || '') : '';
+      form.title = c.title || '';
+    }
+    state.sheet = { open: true, mode: mode, id: id || null, form: form };
+    render();
+  }
+
+  function closeSheet() {
+    state.sheet.open = false;
+    state.sheet.form = null;
+    render();
+  }
+
+  function saveSheet() {
+    if (!canSave()) return;
+    const f = state.sheet.form;
+    const chart = {
+      id: state.sheet.mode === 'edit' ? f.id : uid(),
+      type: f.type,
+      dimension: f.dimension,
+      metric: f.metric,
+      range: f.range,
+      title: (f.title || '').trim(),
+    };
+    if (f.range === 'month' || f.range === 'year') chart.anchor = f.anchor;
+    const arr = currentCharts().slice();
+    if (state.sheet.mode === 'add') {
+      arr.push(chart);
+    } else {
+      const i = arr.findIndex(function (c) { return c.id === f.id; });
+      if (i >= 0) arr[i] = chart;
+    }
+    setCharts(arr);
+    const wasAdd = state.sheet.mode === 'add';
+    state.sheet.open = false;
+    state.sheet.form = null;
+    showToast(wasAdd ? '已添加图表' : '已保存修改');
+  }
+
+  function deleteChart(id) {
+    const arr = currentCharts().slice();
+    const index = arr.findIndex(function (c) { return c.id === id; });
+    if (index < 0) return;
+    const removed = arr[index];
+    arr.splice(index, 1);
+    setCharts(arr);
+    showToast('已移除「' + titleOf(removed) + '」', '撤销', function () {
+      const back = currentCharts().slice();
+      back.splice(index, 0, removed);
+      setCharts(back);
+      hideToast();
+      render();
+    }, 6000);
+  }
+
+  function moveChart(id, dir) {
+    const arr = currentCharts().slice();
+    const i = arr.findIndex(function (c) { return c.id === id; });
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    setCharts(arr);
+    render();
+  }
+
+  function openRestoreConfirm() {
+    openConfirm('恢复默认布局？', '将丢弃当前自定义，恢复 4 张默认卡片。', '恢复默认', function () {
+      const next = clone(BASE);
+      state.charts = next;
+      if (state.variant === 'A' && state.mode === 'edit') state.draft = clone(next);
+      closeConfirm();
+      showToast('已恢复默认 4 张');
+    });
+  }
+
+  function openConfirm(title, text, okLabel, onConfirm) {
+    state.confirm = { title: title, text: text, okLabel: okLabel, onConfirm: onConfirm };
+    render();
+  }
+  function closeConfirm() { state.confirm = null; }
+
+  function showToast(text, actionLabel, onAction, ms) {
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toast = { text: text, actionLabel: actionLabel || '', onAction: onAction || null };
+    state.toastTimer = setTimeout(function () {
+      state.toast = null;
+      render();
+    }, ms || 4000);
+    render();
+  }
+  function hideToast() {
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toast = null;
+  }
+
+  function toggleNoData() { state.noData = !state.noData; render(); }
+  function resetDemo() {
+    state.charts = clone(BASE);
+    state.draft = null;
+    state.mode = 'view';
+    state.noData = false;
+    state.sheet = { open: false, mode: 'add', id: null, form: null };
+    state.confirm = null;
+    hideToast();
+    render();
+  }
+
+  function switchVariant(dir) {
+    const keys = ['A', 'B', 'C'];
+    const i = keys.indexOf(state.variant);
+    state.variant = keys[(i + dir + keys.length) % keys.length];
+    state.mode = 'view';
+    state.draft = null;
+    state.sheet = { open: false, mode: 'add', id: null, form: null };
+    state.confirm = null;
+    hideToast();
+    updateURL();
+    render();
+  }
+
+  function updateURL() {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('variant', state.variant);
+      history.replaceState(null, '', u.toString());
+    } catch (err) { /* ignore */ }
+  }
+
+  function updateSwitcher() {
+    const label = document.getElementById('variant-label');
+    if (label) label.textContent = state.variant + ' · ' + VARIANTS[state.variant].name;
+    const nd = document.querySelector('[data-act="toggle-nodata"]');
+    if (nd) nd.textContent = state.noData ? '有数据' : '无数据';
+  }
+
+  /* ---------------- 拖拽 ---------------- */
+
+  function attachDragHandles() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drag-handle]'), function (handle) {
+      handle.addEventListener('pointerdown', onDragStart);
+    });
+    if (state.mode === 'edit' && state.variant !== 'C') {
+      Array.prototype.forEach.call(document.querySelectorAll('.chart-card'), function (card) {
+        card.addEventListener('pointerdown', onCardPointerDown);
+      });
+    }
+  }
+
+  function onDragStart(e) {
+    if (state.mode !== 'edit' || state.variant === 'C') return;
+    const card = e.currentTarget.closest('.chart-card');
+    if (!card) return;
+    e.preventDefault();
+    startDrag(card, e.pointerId, e.clientY);
+  }
+
+  function onCardPointerDown(e) {
+    if (state.mode !== 'edit' || state.variant === 'C') return;
+    if (typeof e.button === 'number' && e.button !== 0) return;
+    if (e.target.closest('button') || e.target.closest('.card-actions')) return;
+    if (state.drag) return;
+    clearPress();
+    const card = e.currentTarget;
+    state.press = {
+      card: card,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      timer: setTimeout(function () { startLongPress(); }, 400),
+    };
+    card.classList.add('pressing');
+    document.addEventListener('pointermove', onPressMove);
+    document.addEventListener('pointerup', onPressEnd);
+    document.addEventListener('pointercancel', onPressEnd);
+  }
+
+  function onPressMove(e) {
+    const p = state.press;
+    if (!p || e.pointerId !== p.pointerId) return;
+    if (Math.abs(e.clientX - p.startX) > 8 || Math.abs(e.clientY - p.startY) > 8) clearPress();
+  }
+
+  function onPressEnd(e) {
+    const p = state.press;
+    if (!p || e.pointerId !== p.pointerId) return;
+    clearPress();
+  }
+
+  function clearPress() {
+    if (!state.press) return;
+    clearTimeout(state.press.timer);
+    if (state.press.card) state.press.card.classList.remove('pressing');
+    state.press = null;
+    document.removeEventListener('pointermove', onPressMove);
+    document.removeEventListener('pointerup', onPressEnd);
+    document.removeEventListener('pointercancel', onPressEnd);
+  }
+
+  function startLongPress() {
+    const p = state.press;
+    if (!p) return;
+    state.press = null;
+    if (p.card) p.card.classList.remove('pressing');
+    document.removeEventListener('pointermove', onPressMove);
+    document.removeEventListener('pointerup', onPressEnd);
+    document.removeEventListener('pointercancel', onPressEnd);
+    startDrag(p.card, p.pointerId, p.startY);
+  }
+
+  function startDrag(card, pointerId, startY) {
+    state.drag = { id: card.getAttribute('data-id'), pointerId: pointerId, startY: startY, moved: false, card: card };
+    card.classList.add('dragging');
+    card.style.touchAction = 'none';
+    state.suppressClickUntil = Date.now() + 1200;
+    try { card.setPointerCapture(pointerId); } catch (err) { /* ignore */ }
+    document.addEventListener('pointermove', onDragMove);
+    document.addEventListener('pointerup', onDragEnd);
+    document.addEventListener('pointercancel', onDragEnd);
+    document.addEventListener('touchmove', preventTouchMove, { passive: false });
+  }
+
+  function preventTouchMove(e) {
+    if (state.drag) e.preventDefault();
+  }
+
+  function onDragMove(e) {
+    const d = state.drag;
+    if (!d || e.pointerId !== d.pointerId) return;
+    if (!d.moved && Math.abs(e.clientY - d.startY) > 4) d.moved = true;
+    if (!d.moved) return;
+    e.preventDefault();
+    const cards = Array.prototype.slice.call(document.querySelectorAll('.chart-card')).filter(function (c) { return c !== d.card; });
+    const container = document.querySelector('.cards');
+    if (!container) return;
+    let target = null;
+    for (let i = 0; i < cards.length; i += 1) {
+      const r = cards[i].getBoundingClientRect();
+      if (e.clientY < r.top + r.height / 2) { target = cards[i]; break; }
+    }
+    if (target) container.insertBefore(d.card, target);
+    else container.appendChild(d.card);
+    if (e.clientY < 72) window.scrollBy(0, -10);
+    else if (e.clientY > window.innerHeight - 72) window.scrollBy(0, 10);
+  }
+
+  function onDragEnd(e) {
+    const d = state.drag;
+    if (!d) return;
+    document.removeEventListener('pointermove', onDragMove);
+    document.removeEventListener('pointerup', onDragEnd);
+    document.removeEventListener('pointercancel', onDragEnd);
+    document.removeEventListener('touchmove', preventTouchMove);
+    d.card.classList.remove('dragging');
+    d.card.style.touchAction = '';
+    const ids = Array.prototype.map.call(document.querySelectorAll('.chart-card'), function (c) { return c.getAttribute('data-id'); });
+    const map = new Map(currentCharts().map(function (c) { return [c.id, c]; }));
+    const next = ids.map(function (id) { return map.get(id); }).filter(Boolean);
+    setCharts(next);
+    state.drag = null;
+    if (d.moved) {
+      state.suppressClickUntil = Date.now() + 1200;
+      showToast('已调整顺序');
+    } else {
+      render();
+    }
+  }
+
+  document.addEventListener('contextmenu', function (e) {
+    if (state.mode === 'edit' && e.target.closest('.chart-card')) e.preventDefault();
+  });
+
+  /* ---------------- 事件 ---------------- */
+
+  document.addEventListener('click', function (e) {
+    if (Date.now() < state.suppressClickUntil) return;
+    if (e.target.closest('[data-drag-handle]')) return;
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    const id = el.getAttribute('data-id');
+    if (act === 'sheet-close' && e.target.closest('.sheet')) return;
+    if (act === 'enter-edit') return enterEdit();
+    if (act === 'complete') return completeEdit();
+    if (act === 'cancel') return cancelEdit();
+    if (act === 'restore') return openRestoreConfirm();
+    if (act === 'add') {
+      if (currentCharts().length >= 12) return showToast('最多 12 张图表');
+      return openSheet('add');
+    }
+    if (act === 'edit') { if (state.mode === 'edit') openSheet('edit', id); return; }
+    if (act === 'delete') { if (state.mode === 'edit') deleteChart(id); return; }
+    if (act === 'move-up') return moveChart(id, -1);
+    if (act === 'move-down') return moveChart(id, 1);
+    if (act === 'sheet-type') return changeType(el.getAttribute('data-value'));
+    if (act === 'sheet-dim') return changeDim(el.getAttribute('data-value'));
+    if (act === 'sheet-metric') return changeMetric(el.getAttribute('data-value'));
+    if (act === 'sheet-range') return changeRange(el.getAttribute('data-value'));
+    if (act === 'sheet-save') return saveSheet();
+    if (act === 'sheet-close') return closeSheet();
+    if (act === 'confirm-ok') { const fn = state.confirm && state.confirm.onConfirm; if (fn) fn(); return; }
+    if (act === 'confirm-cancel') { closeConfirm(); render(); return; }
+    if (act === 'toast-action') { const fn = state.toast && state.toast.onAction; if (fn) fn(); return; }
+    if (act === 'prev-variant') return switchVariant(-1);
+    if (act === 'next-variant') return switchVariant(1);
+    if (act === 'toggle-nodata') return toggleNoData();
+    if (act === 'reset-demo') return resetDemo();
+  });
+
+  function changeType(type) {
+    const f = state.sheet.form;
+    f.type = type;
+    const def = TYPE_DEFAULTS[type];
+    if (!comboAllowed(type, f.dimension, f.metric)) {
+      f.dimension = def.dimension;
+      f.metric = def.metric;
+    }
+    if (allowedRanges(type, f.dimension).indexOf(f.range) === -1) f.range = def.range;
+    ensureAnchor(f);
+    render();
+  }
+  function changeDim(dim) {
+    const f = state.sheet.form;
+    f.dimension = dim;
+    if (!comboAllowed(f.type, dim, f.metric)) {
+      const ms = allowedMetrics(f.type, dim);
+      f.metric = ms[0] || f.metric;
+    }
+    if (allowedRanges(f.type, dim).indexOf(f.range) === -1) f.range = TYPE_DEFAULTS[f.type].range;
+    ensureAnchor(f);
+    render();
+  }
+  function changeMetric(metric) {
+    const f = state.sheet.form;
+    f.metric = metric;
+    if (!comboAllowed(f.type, f.dimension, metric)) {
+      const ds = allowedDims(f.type, metric);
+      f.dimension = ds[0] || f.dimension;
+    }
+    if (allowedRanges(f.type, f.dimension).indexOf(f.range) === -1) f.range = TYPE_DEFAULTS[f.type].range;
+    ensureAnchor(f);
+    render();
+  }
+  function changeRange(range) {
+    const f = state.sheet.form;
+    f.range = range;
+    ensureAnchor(f);
+    render();
+  }
+  function ensureAnchor(f) {
+    if (f.range === 'month' && !f.anchor) f.anchor = currentMonth();
+    if (f.range === 'year' && !f.anchor) f.anchor = currentYear();
+  }
+
+  document.addEventListener('input', function (e) {
+    if (!state.sheet.open || !state.sheet.form) return;
+    const field = e.target.getAttribute('data-field');
+    if (!field) return;
+    if (field === 'title') {
+      state.sheet.form.title = e.target.value.slice(0, 20);
+      const count = document.getElementById('title-count');
+      if (count) count.textContent = state.sheet.form.title.length + '/20';
+      const caption = document.getElementById('preview-caption');
+      if (caption) caption.textContent = titleOf(state.sheet.form);
+    }
+    if (field === 'anchor') {
+      state.sheet.form.anchor = e.target.value;
+      const caption = document.getElementById('preview-caption');
+      if (caption) caption.textContent = titleOf(state.sheet.form);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable)) return;
+    const handle = e.target && e.target.closest ? e.target.closest('[data-drag-handle]') : null;
+    if (handle && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const card = handle.closest('.chart-card');
+      const id = card && card.getAttribute('data-id');
+      if (!id) return;
+      const arr = currentCharts();
+      const idx = arr.findIndex(function (c) { return c.id === id; });
+      const next = idx + (e.key === 'ArrowUp' ? -1 : 1);
+      if (next < 0 || next >= arr.length) return;
+      moveChart(id, e.key === 'ArrowUp' ? -1 : 1);
+      const focusTarget = document.querySelector('[data-id="' + id + '"] [data-drag-handle]');
+      if (focusTarget) focusTarget.focus();
+      const live = document.getElementById('drag-live');
+      if (live) live.textContent = '已移动到第 ' + (next + 1) + ' 位';
+      return;
+    }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); switchVariant(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); switchVariant(1); }
+    if (e.key === 'Escape') {
+      if (state.sheet.open) { closeSheet(); return; }
+      if (state.confirm) { closeConfirm(); render(); }
+    }
+  });
+
+  /* ---------------- 初始化 ---------------- */
+
+  function initFromParams() {
+    const p = new URLSearchParams(window.location.search);
+    const v = p.get('variant');
+    if (v && VARIANTS[v]) state.variant = v;
+    if (p.get('noData') === '1') state.noData = true;
+    const s = p.get('state');
+    if (s === 'empty') state.charts = [];
+    if (s === 'edit' || s === 'sheet' || s === 'confirm' || s === 'delete') {
+      state.mode = 'edit';
+      if (state.variant === 'A') state.draft = state.charts.map(function (c) { return clone(c); });
+    }
+    render();
+    if (s === 'sheet') openSheet('add');
+    if (s === 'confirm') openRestoreConfirm();
+    if (s === 'delete') {
+      setTimeout(function () { if (state.charts[0]) deleteChart(state.charts[0].id); }, 120);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initFromParams);
+})();
+</script>
+</body>
+</html>
