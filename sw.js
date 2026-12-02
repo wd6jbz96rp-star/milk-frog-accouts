@@ -1,6 +1,6 @@
 /* 奶娃记账 · Service Worker（http/https 下生效） */
 // 更新静态资源后请递增缓存版本号，旧缓存会在 activate 时清理（T-008 起 v6）
-const CACHE = 'dka-shell-v10';
+const CACHE = 'dka-shell-v11';
 
 const ASSETS = [
   './',
